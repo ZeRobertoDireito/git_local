@@ -1,0 +1,49 @@
+PRAGMA foreign_keys = ON;
+
+-- 1. Tabela Principal de Questões
+CREATE TABLE Questoes (
+    id_questao INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo_externo TEXT UNIQUE, -- Ex: 'OAB-39-01' ou 'TJPE-2025-12' (facilita o controle no Excel)
+    origem_tipo TEXT NOT NULL CHECK (origem_tipo IN ('Concurso', 'OAB', 'Faculdade')),
+    banca TEXT NOT NULL,
+    orgao_ou_exame TEXT,
+    cargo_ou_semestre TEXT,
+    ano INTEGER NOT NULL,
+    disciplina TEXT NOT NULL,
+    assunto_principal TEXT NOT NULL,
+    subassunto TEXT,
+    enunciado TEXT NOT NULL,
+    tipo_questao TEXT NOT NULL CHECK (tipo_questao IN ('Multipla_Escolha_4', 'Multipla_Escolha_5', 'Certo_Errado', 'Discursiva')),
+    comando_questao TEXT NOT NULL CHECK (comando_questao IN ('Correta', 'Incorreta', 'Julgue', 'Discursiva')),
+    incidencia_cobranca TEXT CHECK (incidencia_cobranca IN ('Letra de Lei', 'Jurisprudencia', 'Doutrina', 'Caso Pratico', 'Mista')),
+    nivel_dificuldade TEXT CHECK (nivel_dificuldade IN ('Facil', 'Medio', 'Dificil')),
+    status_validade TEXT DEFAULT 'Valida' CHECK (status_validade IN ('Valida', 'Anulada', 'Desatualizada'))
+);
+
+-- 2. Tabela de Alternativas e Justificativas
+CREATE TABLE Alternativas (
+    id_alternativa INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_questao INTEGER NOT NULL,
+    letra_ou_ordem TEXT NOT NULL, -- 'A', 'B', 'C', 'D', 'E' ou 'Unico'
+    texto_afirmativa TEXT NOT NULL,
+    is_correta INTEGER NOT NULL CHECK (is_correta IN (0, 1)), -- 0 = Afirmativa Falsa, 1 = Afirmativa Verdadeira
+    is_gabarito_oficial INTEGER NOT NULL CHECK (is_gabarito_oficial IN (0, 1)), -- 1 = Alternativa que pontua na prova
+    justificativa TEXT,
+    base_legal_jurisprudencia TEXT,
+    FOREIGN KEY (id_questao) REFERENCES Questoes(id_questao) ON DELETE CASCADE
+);
+
+-- 3. Tabela de Desempenho e Revisão
+CREATE TABLE Historico_Resolucao (
+    id_resolucao INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_questao INTEGER NOT NULL,
+    data_resolucao TEXT NOT NULL DEFAULT (date('now')), -- Formato ISO: 'YYYY-MM-DD'
+    alternativa_marcada TEXT,
+    acertou INTEGER NOT NULL CHECK (acertou IN (0, 1)), -- 0 = Errou, 1 = Acertou
+    motivo_erro TEXT,
+    FOREIGN KEY (id_questao) REFERENCES Questoes(id_questao) ON DELETE CASCADE
+);
+
+-- Índices para deixar filtros por disciplina, banca e ano instantâneos
+CREATE INDEX idx_questoes_filtro ON Questoes(disciplina, assunto_principal, banca, ano);
+CREATE INDEX idx_alternativas_questao ON Alternativas(id_questao);

@@ -1,0 +1,10 @@
+├── backend\             # 🐍 SERVIDOR PYTHON (API RESTful - FastAPI)
+│   ├── venv\                 # Ambiente virtual exclusivo do Python
+│   ├── app\
+│   │   ├── main.py              # Ponto de entrada da API e rotas iniciais
+│   │   ├── models.py            # Estrutura das tabelas (Questoes, Alternativas, Historico)
+│   │   ├── schemas.py           # Validação dos dados recebidos/enviados (JSON)
+│   │   ├── crud.py              # Funções Create, Read, Update, Delete e correção
+│   │   └── auth.py              # Segurança e tokens de login (JWT)
+   ├── .env                   # Senhas e chaves secretas locais (nunca vai pro GitHub)
+   └── requirements.txt       # Lista de pacotes Python (fastapi, uvicorn, etc.)
